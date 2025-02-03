@@ -99,15 +99,15 @@ class PoGemonGame {
     // Get user's current position
     const position = await this.getRandomNearbyPosition();
     
-    // Create AR entity with GPS marker
+    // Create AR entity with GPS marker using gps-new-entity-place
     const entity = document.createElement('a-entity');
     entity.setAttribute('id', id);
-    entity.setAttribute('look-at', '[gps-camera]');
-    entity.setAttribute('gps-entity-place', `latitude: ${position.lat}; longitude: ${position.lng}`);
+    entity.setAttribute('look-at', '[gps-new-camera]');
+    entity.setAttribute('gps-new-entity-place', `latitude: ${position.lat}; longitude: ${position.lng}`);
     // Adjust scale for proper visibility in AR
     entity.setAttribute('scale', '5 5 5');
     
-    // Instead of using a-plane, create an a-image to display the PoGemon
+    // Create a unique image element for the PoGemon using a-image
     const imageEl = document.createElement('a-image');
     imageEl.setAttribute('id', `img-${id}`);
     imageEl.setAttribute('src', `https://placehold.co/400x400/random?text=${encodeURIComponent(pogemonData.name)}`);
@@ -115,7 +115,7 @@ class PoGemonGame {
     imageEl.setAttribute('width', '2');
     imageEl.setAttribute('height', '2');
     imageEl.setAttribute('position', '0 1.5 0'); // Position slightly above ground
-    imageEl.setAttribute('look-at', '[gps-camera]');
+    imageEl.setAttribute('look-at', '[gps-new-camera]');
     
     // Add a fallback placeholder if the image fails to render.
     imageEl.addEventListener('error', () => {
@@ -125,14 +125,14 @@ class PoGemonGame {
     
     entity.appendChild(imageEl);
     
-    // Add text label to the AR entity
+    // Add text label to the AR entity, ensuring it always faces the camera
     const text = document.createElement('a-text');
     text.setAttribute('value', pogemonData.name);
     text.setAttribute('align', 'center');
     text.setAttribute('position', '0 2.2 0');
     text.setAttribute('scale', '2 2 2');
     text.setAttribute('color', '#FFFFFF');
-    text.setAttribute('look-at', '[gps-camera]');
+    text.setAttribute('look-at', '[gps-new-camera]');
     entity.appendChild(text);
     
     document.querySelector('a-scene').appendChild(entity);
