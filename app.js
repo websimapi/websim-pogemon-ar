@@ -104,33 +104,38 @@ class PoGemonGame {
         entity.setAttribute('id', id);
         entity.setAttribute('look-at', '[gps-camera]');
         entity.setAttribute('gps-entity-place', `latitude: ${position.lat}; longitude: ${position.lng}`);
-        entity.setAttribute('scale', '2 2 2'); // Increased scale for better visibility
+        entity.setAttribute('scale', '20 20 20'); // Much larger scale for better visibility
         
         // Create image plane
         const plane = document.createElement('a-plane');
-        plane.setAttribute('material', 'transparent: true; opacity: 0.99'); // Slightly less than 1 to fix z-fighting
+        plane.setAttribute('material', 'transparent: true; opacity: 0.99');
         plane.setAttribute('width', '1');
         plane.setAttribute('height', '1');
-        plane.setAttribute('position', '0 0 0');
+        plane.setAttribute('position', '0 1.5 0'); // Raise it above ground level
+        plane.setAttribute('look-at', '[gps-camera]'); // Make sure image faces camera
         
         // Create and setup image
         const imgUrl = `https://placehold.co/400x400/random?text=${encodeURIComponent(pogemonData.name)}`;
-        const img = document.createElement('img');
-        img.crossOrigin = "anonymous";
-        img.src = imgUrl;
-        img.id = `${id}-img`;
         
-        // Add to assets
-        const assets = document.querySelector('a-assets');
-        assets.appendChild(img);
-        
-        // Set image as material once loaded
-        img.onload = () => {
-            plane.setAttribute('material', `src: #${img.id}; transparent: true; opacity: 0.99`);
-        };
+        // Set image directly as material
+        plane.setAttribute('material', `src: ${imgUrl}; transparent: true; opacity: 0.99`);
         
         entity.appendChild(plane);
+        
+        // Add text label
+        const text = document.createElement('a-text');
+        text.setAttribute('value', pogemonData.name);
+        text.setAttribute('align', 'center');
+        text.setAttribute('position', '0 2.2 0'); // Position above the image
+        text.setAttribute('scale', '2 2 2');
+        text.setAttribute('color', '#FFFFFF');
+        text.setAttribute('look-at', '[gps-camera]');
+        entity.appendChild(text);
+        
         document.querySelector('a-scene').appendChild(entity);
+
+        // Add debug text to check positioning
+        console.log(`Spawned ${pogemonData.name} at lat: ${position.lat}, lng: ${position.lng}`);
 
         // Add map marker
         const pogemonIcon = L.divIcon({
@@ -190,9 +195,9 @@ class PoGemonGame {
     async getRandomNearbyPosition() {
         return new Promise((resolve) => {
             navigator.geolocation.getCurrentPosition((position) => {
-                // Reduce spawn radius to ~25 meters (0.00025 degrees is roughly 25 meters)
-                const lat = position.coords.latitude + (Math.random() - 0.5) * 0.0005;
-                const lng = position.coords.longitude + (Math.random() - 0.5) * 0.0005;
+                // Even smaller radius (~10-15 meters) for better visibility
+                const lat = position.coords.latitude + (Math.random() - 0.5) * 0.0002;
+                const lng = position.coords.longitude + (Math.random() - 0.5) * 0.0002;
                 resolve({ lat, lng });
             });
         });
