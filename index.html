@@ -1,39 +1,39 @@
 <html>
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PoGemon AR</title>
-    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
-    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PoGemon AR</title>
+  <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body style="margin: 0; overflow: hidden;">
-    <div id="ui-overlay">
-        <div id="pokeball-count">Pokeballs: 10</div>
-        <div id="caught-count">Caught: 0</div>
-    </div>
-    
-    <div id="minimap"></div>
-    
-    <a-scene 
-        vr-mode-ui="enabled: false"
-        embedded
-        arjs='sourceType: webcam; debugUIEnabled: false; sourceWidth: 1280; sourceHeight: 960; displayWidth: 1280; displayHeight: 960;'
-        renderer='antialias: true; alpha: true'
-        loading-screen="enabled: false">
-        
-        <a-camera gps-camera="minDistance: 1; maxDistance: 100000" rotation-reader></a-camera>
-    </a-scene>
+  <div id="ui-overlay">
+    <div id="pokeball-count">Pokeballs: 10</div>
+    <div id="caught-count">Caught: 0</div>
+  </div>
+  
+  <div id="minimap"></div>
+  
+  <a-scene 
+      vr-mode-ui="enabled: false"
+      embedded
+      arjs='sourceType: webcam; debugUIEnabled: false; sourceWidth: 1280; sourceHeight: 960; displayWidth: 1280; displayHeight: 960;'
+      renderer='antialias: true; alpha: true'
+      loading-screen="enabled: false">
+      
+      <a-camera gps-camera="minDistance: 1; maxDistance: 100000" rotation-reader></a-camera>
+  </a-scene>
 
-    <div id="throw-overlay">
-        <div id="pokeball"></div>
-    </div>
+  <div id="throw-overlay">
+    <div id="pokeball"></div>
+  </div>
 
-    <div id="spawn-notification"></div>
+  <div id="spawn-notification"></div>
 
-    <script src="app.js"></script>
+  <script src="app.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>

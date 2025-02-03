@@ -1,146 +1,146 @@
 body {
-    margin: 0;
-    overflow: hidden;
-    touch-action: none;
-    font-family: Arial, sans-serif;
+  margin: 0;
+  overflow: hidden;
+  touch-action: none;
+  font-family: Arial, sans-serif;
 }
 
 #ui-overlay {
-    position: fixed;
-    top: 20px;
-    left: 20px;
-    z-index: 1000;
-    color: white;
-    text-shadow: 2px 2px 2px rgba(0,0,0,0.5);
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1000;
+  color: white;
+  text-shadow: 2px 2px 2px rgba(0,0,0,0.5);
 }
 
 #minimap {
-    position: fixed;
-    bottom: 100px;
-    right: 20px;
-    width: 200px;
-    height: 200px;
-    z-index: 1000;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 3px solid white;
-    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  position: fixed;
+  bottom: 100px;
+  right: 20px;
+  width: 200px;
+  height: 200px;
+  z-index: 1000;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid white;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5);
 }
 
 #throw-overlay {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 200px;
-    z-index: 999;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  z-index: 999;
 }
 
 #pokeball {
-    width: 50px;
-    height: 50px;
-    background: radial-gradient(circle at 50% 50%, red 0%, red 48%, black 48%, black 52%, white 52%);
-    border-radius: 50%;
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    cursor: pointer;
-    transition: transform 0.2s;
+  width: 50px;
+  height: 50px;
+  background: radial-gradient(circle at 50% 50%, red 0%, red 48%, black 48%, black 52%, white 52%);
+  border-radius: 50%;
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: pointer;
+  transition: transform 0.2s;
 }
 
 #pokeball.throwing {
-    animation: throw 1s forwards;
+  animation: throw 1s forwards;
 }
 
 #spawn-notification {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: rgba(0, 0, 0, 0.7);
-    color: white;
-    padding: 10px 20px;
-    border-radius: 20px;
-    z-index: 1000;
-    opacity: 0;
-    transition: opacity 0.3s;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 20px;
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.3s;
 }
 
 #spawn-notification.show {
-    opacity: 1;
-    animation: fadeInOut 2s forwards;
+  opacity: 1;
+  animation: fadeInOut 2s forwards;
 }
 
 .user-marker-inner {
-    position: relative;
-    background-color: #4285f4;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 2px solid white;
-    box-shadow: 0 0 5px rgba(0,0,0,0.5);
+  position: relative;
+  background-color: #4285f4;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 5px rgba(0,0,0,0.5);
 }
 
 .direction-indicator {
-    position: absolute;
-    width: 0;
-    height: 0;
-    border-left: 6px solid transparent;
-    border-right: 6px solid transparent;
-    border-bottom: 12px solid #4285f4;
-    transform-origin: center bottom;
-    top: -14px;
-    left: 2px;
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 12px solid #4285f4;
+  transform-origin: center bottom;
+  top: -14px;
+  left: 2px;
 }
 
 .pogemon-marker-inner {
-    width: 15px;
-    height: 15px;
-    background-color: #ff4444;
-    border-radius: 50%;
-    border: 2px solid white;
-    box-shadow: 0 0 5px rgba(0,0,0,0.5);
+  width: 15px;
+  height: 15px;
+  background-color: #ff4444;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 5px rgba(0,0,0,0.5);
 }
 
 .pogemon-image {
-    width: 100px;
-    height: 100px;
-    position: absolute;
-    transform: translate(-50%, -50%);
-    pointer-events: auto;
-    cursor: pointer;
-    background: rgba(255, 255, 255, 0.8);
-    border-radius: 10px;
-    padding: 5px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  width: 100px;
+  height: 100px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.3);
 }
 
 .pogemon-marker {
-    width: 10px;
-    height: 10px;
-    background-color: red;
-    border-radius: 50%;
-    border: 2px solid white;
+  width: 10px;
+  height: 10px;
+  background-color: red;
+  border-radius: 50%;
+  border: 2px solid white;
 }
 
 @keyframes fadeInOut {
-    0% { opacity: 0; }
-    20% { opacity: 1; }
-    80% { opacity: 1; }
-    100% { opacity: 0; }
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @keyframes throw {
-    0% {
-        transform: translateX(-50%) scale(1);
-        bottom: 20px;
-    }
-    50% {
-        transform: translateX(-50%) translateY(-100px) scale(0.5);
-    }
-    100% {
-        transform: translateX(-50%) translateY(-200px) scale(0.2);
-        opacity: 0;
-    }
+  0% {
+    transform: translateX(-50%) scale(1);
+    bottom: 20px;
+  }
+  50% {
+    transform: translateX(-50%) translateY(-100px) scale(0.5);
+  }
+  100% {
+    transform: translateX(-50%) translateY(-200px) scale(0.2);
+    opacity: 0;
+  }
 }
