@@ -1,0 +1,62 @@
+body {
+    margin: 0;
+    overflow: hidden;
+    touch-action: none;
+    font-family: Arial, sans-serif;
+}
+
+#ui-overlay {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    color: white;
+    text-shadow: 2px 2px 2px rgba(0,0,0,0.5);
+}
+
+#throw-overlay {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 200px;
+    z-index: 999;
+}
+
+#pokeball {
+    width: 50px;
+    height: 50px;
+    background: radial-gradient(circle at 50% 50%, red 0%, red 48%, black 48%, black 52%, white 52%);
+    border-radius: 50%;
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+#pokeball.throwing {
+    animation: throw 1s forwards;
+}
+
+@keyframes throw {
+    0% {
+        transform: translateX(-50%) scale(1);
+        bottom: 20px;
+    }
+    50% {
+        transform: translateX(-50%) translateY(-100px) scale(0.5);
+    }
+    100% {
+        transform: translateX(-50%) translateY(-200px) scale(0.2);
+        opacity: 0;
+    }
+}
+
+.pogemon-image {
+    width: 100px;
+    height: 100px;
+    position: absolute;
+    transform: translate(-50%, -50%);
+}
