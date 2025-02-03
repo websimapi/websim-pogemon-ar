@@ -7,10 +7,12 @@ class PoGemonGame {
         this.spawnCooldown = 15000; // 15 seconds
         this.map = null;
         this.userMarker = null;
+        this.userHeading = 0;
         this.setupMap();
         this.setupEventListeners();
         this.spawnPogemons();
         this.startLocationUpdates();
+        this.startOrientationUpdates();
     }
 
     setupMap() {
@@ -23,10 +25,10 @@ class PoGemonGame {
             maxZoom: 19
         }).addTo(this.map);
 
-        // Create user marker with improved visibility
+        // Create user marker with direction indicator
         const userIcon = L.divIcon({
             className: 'user-marker',
-            html: '<div class="user-marker-inner"></div>',
+            html: '<div class="user-marker-inner"><div class="direction-indicator"></div></div>',
             iconSize: [15, 15]
         });
         
@@ -35,8 +37,28 @@ class PoGemonGame {
         // Set initial map view when we get the first position
         navigator.geolocation.getCurrentPosition((position) => {
             const { latitude, longitude } = position.coords;
-            this.map.setView([latitude, longitude], 19); // Increased zoom level
+            this.map.setView([latitude, longitude], 19);
         });
+    }
+
+    startOrientationUpdates() {
+        if (window.DeviceOrientationEvent) {
+            window.addEventListener('deviceorientation', (event) => {
+                if (event.webkitCompassHeading) {
+                    // iOS compass heading
+                    this.userHeading = event.webkitCompassHeading;
+                } else if (event.alpha) {
+                    // Android/other compass heading
+                    this.userHeading = 360 - event.alpha;
+                }
+                
+                // Update direction indicator
+                const directionIndicator = document.querySelector('.direction-indicator');
+                if (directionIndicator) {
+                    directionIndicator.style.transform = `rotate(${this.userHeading}deg)`;
+                }
+            });
+        }
     }
 
     startLocationUpdates() {
@@ -47,14 +69,74 @@ class PoGemonGame {
         });
     }
 
-    showSpawnNotification(name) {
-        const notification = document.getElementById('spawn-notification');
-        notification.textContent = `A wild ${name} appeared!`;
-        notification.classList.add('show');
+    async spawnPogemon() {
+        const currentTime = Date.now();
+        if (currentTime - this.lastSpawnTime < this.spawnCooldown) {
+            return;
+        }
         
-        setTimeout(() => {
-            notification.classList.remove('show');
-        }, 2000);
+        const pogemonData = await this.getRandomPogemonDescription();
+        const id = 'pogemon-' + Date.now();
+        
+        // Get user's current position
+        const position = await this.getRandomNearbyPosition();
+        
+        // Create AR entity with improved positioning and scale
+        const entity = document.createElement('a-entity');
+        entity.setAttribute('id', id);
+        entity.setAttribute('look-at', '[gps-camera]');
+        entity.setAttribute('gps-entity-place', `latitude: ${position.lat}; longitude: ${position.lng}`);
+        entity.setAttribute('scale', '1 1 1');
+        
+        // Create a plane to hold the image
+        const plane = document.createElement('a-plane');
+        plane.setAttribute('material', 'transparent: true');
+        plane.setAttribute('width', '2');
+        plane.setAttribute('height', '2');
+        
+        // Create image element with improved visibility
+        const img = document.createElement('img');
+        img.src = `https://placehold.co/200x200/random?text=${encodeURIComponent(pogemonData.name)}`;
+        img.id = id + '-img';
+        img.alt = pogemonData.description;
+        img.className = 'pogemon-image';
+        img.setAttribute('crossorigin', 'anonymous');
+        
+        // Create asset for the image
+        const assets = document.querySelector('a-assets') || document.createElement('a-assets');
+        if (!document.querySelector('a-assets')) {
+            document.querySelector('a-scene').appendChild(assets);
+        }
+        assets.appendChild(img);
+        
+        // Set the image as the plane's material once loaded
+        img.onload = () => {
+            plane.setAttribute('material', `src: #${img.id}`);
+        };
+        
+        entity.appendChild(plane);
+        document.querySelector('a-scene').appendChild(entity);
+
+        // Add marker to map
+        const pogemonIcon = L.divIcon({
+            className: 'pogemon-marker',
+            html: '<div class="pogemon-marker-inner"></div>',
+            iconSize: [15, 15]
+        });
+
+        const marker = L.marker([position.lat, position.lng], {
+            icon: pogemonIcon
+        }).addTo(this.map);
+        
+        this.activePogemons.set(id, {
+            entity,
+            data: pogemonData,
+            position,
+            marker
+        });
+
+        this.showSpawnNotification(pogemonData.name);
+        this.lastSpawnTime = currentTime;
     }
 
     async getRandomPogemonDescription() {
@@ -88,55 +170,6 @@ class PoGemonGame {
                 name: "Unknown"
             };
         }
-    }
-
-    async spawnPogemon() {
-        const currentTime = Date.now();
-        if (currentTime - this.lastSpawnTime < this.spawnCooldown) {
-            return;
-        }
-        
-        const pogemonData = await this.getRandomPogemonDescription();
-        const id = 'pogemon-' + Date.now();
-        
-        // Get user's current position first
-        const position = await this.getRandomNearbyPosition();
-        
-        // Create AR entity with more precise positioning
-        const entity = document.createElement('a-entity');
-        entity.setAttribute('id', id);
-        entity.setAttribute('gps-entity-place', `latitude: ${position.lat}; longitude: ${position.lng}`);
-        
-        // Create image element
-        const img = document.createElement('img');
-        img.src = `https://placehold.co/200x200/random?text=${encodeURIComponent(pogemonData.name)}`;
-        img.id = id + '-img';
-        img.alt = pogemonData.description;
-        img.className = 'pogemon-image';
-        
-        entity.appendChild(img);
-        document.querySelector('a-scene').appendChild(entity);
-
-        // Add marker to map with custom icon
-        const pogemonIcon = L.divIcon({
-            className: 'pogemon-marker',
-            html: '<div class="pogemon-marker-inner"></div>',
-            iconSize: [15, 15]
-        });
-
-        const marker = L.marker([position.lat, position.lng], {
-            icon: pogemonIcon
-        }).addTo(this.map);
-        
-        this.activePogemons.set(id, {
-            entity,
-            data: pogemonData,
-            position,
-            marker
-        });
-
-        this.showSpawnNotification(pogemonData.name);
-        this.lastSpawnTime = currentTime;
     }
 
     async getRandomNearbyPosition() {
@@ -220,6 +253,16 @@ class PoGemonGame {
             // Spawn a new one to replace it
             this.spawnPogemon();
         }
+    }
+
+    showSpawnNotification(name) {
+        const notification = document.getElementById('spawn-notification');
+        notification.textContent = `A wild ${name} appeared!`;
+        notification.classList.add('show');
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 2000);
     }
 
     updateUI() {
