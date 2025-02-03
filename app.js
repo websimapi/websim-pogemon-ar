@@ -23,14 +23,20 @@ class PoGemonGame {
             maxZoom: 19
         }).addTo(this.map);
 
-        // Create user marker
+        // Create user marker with improved visibility
         const userIcon = L.divIcon({
             className: 'user-marker',
-            html: '<div style="background-color: blue; width: 10px; height: 10px; border-radius: 50%; border: 2px solid white;"></div>',
-            iconSize: [10, 10]
+            html: '<div class="user-marker-inner"></div>',
+            iconSize: [15, 15]
         });
         
         this.userMarker = L.marker([0, 0], { icon: userIcon }).addTo(this.map);
+
+        // Set initial map view when we get the first position
+        navigator.geolocation.getCurrentPosition((position) => {
+            const { latitude, longitude } = position.coords;
+            this.map.setView([latitude, longitude], 19); // Increased zoom level
+        });
     }
 
     startLocationUpdates() {
@@ -93,10 +99,10 @@ class PoGemonGame {
         const pogemonData = await this.getRandomPogemonDescription();
         const id = 'pogemon-' + Date.now();
         
-        // Get random coordinates within 100 meters of user's location
+        // Get user's current position first
         const position = await this.getRandomNearbyPosition();
         
-        // Create AR entity
+        // Create AR entity with more precise positioning
         const entity = document.createElement('a-entity');
         entity.setAttribute('id', id);
         entity.setAttribute('gps-entity-place', `latitude: ${position.lat}; longitude: ${position.lng}`);
@@ -111,12 +117,15 @@ class PoGemonGame {
         entity.appendChild(img);
         document.querySelector('a-scene').appendChild(entity);
 
-        // Add marker to map
+        // Add marker to map with custom icon
+        const pogemonIcon = L.divIcon({
+            className: 'pogemon-marker',
+            html: '<div class="pogemon-marker-inner"></div>',
+            iconSize: [15, 15]
+        });
+
         const marker = L.marker([position.lat, position.lng], {
-            icon: L.divIcon({
-                className: 'pogemon-marker',
-                iconSize: [10, 10]
-            })
+            icon: pogemonIcon
         }).addTo(this.map);
         
         this.activePogemons.set(id, {
@@ -133,8 +142,9 @@ class PoGemonGame {
     async getRandomNearbyPosition() {
         return new Promise((resolve) => {
             navigator.geolocation.getCurrentPosition((position) => {
-                const lat = position.coords.latitude + (Math.random() - 0.5) * 0.001; // ~100m
-                const lng = position.coords.longitude + (Math.random() - 0.5) * 0.001;
+                // Reduce spawn radius to ~25 meters (0.00025 degrees is roughly 25 meters)
+                const lat = position.coords.latitude + (Math.random() - 0.5) * 0.0005;
+                const lng = position.coords.longitude + (Math.random() - 0.5) * 0.0005;
                 resolve({ lat, lng });
             });
         });

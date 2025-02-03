@@ -18,8 +18,8 @@ body {
     position: fixed;
     bottom: 100px;
     right: 20px;
-    width: 150px;
-    height: 150px;
+    width: 200px;
+    height: 200px;
     z-index: 1000;
     border-radius: 50%;
     overflow: hidden;
@@ -72,6 +72,39 @@ body {
     animation: fadeInOut 2s forwards;
 }
 
+.user-marker-inner {
+    background-color: #4285f4;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+
+.pogemon-marker-inner {
+    width: 15px;
+    height: 15px;
+    background-color: #ff4444;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+
+.pogemon-image {
+    width: 100px;
+    height: 100px;
+    position: absolute;
+    transform: translate(-50%, -50%);
+}
+
+.pogemon-marker {
+    width: 10px;
+    height: 10px;
+    background-color: red;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
 @keyframes fadeInOut {
     0% { opacity: 0; }
     20% { opacity: 1; }
@@ -91,19 +124,4 @@ body {
         transform: translateX(-50%) translateY(-200px) scale(0.2);
         opacity: 0;
     }
-}
-
-.pogemon-image {
-    width: 100px;
-    height: 100px;
-    position: absolute;
-    transform: translate(-50%, -50%);
-}
-
-.pogemon-marker {
-    width: 10px;
-    height: 10px;
-    background-color: red;
-    border-radius: 50%;
-    border: 2px solid white;
 }
