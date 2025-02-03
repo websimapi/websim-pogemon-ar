@@ -3,8 +3,52 @@ class PoGemonGame {
         this.pokeballs = 10;
         this.caughtCount = 0;
         this.activePogemons = new Map();
+        this.lastSpawnTime = 0;
+        this.spawnCooldown = 15000; // 15 seconds
+        this.map = null;
+        this.userMarker = null;
+        this.setupMap();
         this.setupEventListeners();
         this.spawnPogemons();
+        this.startLocationUpdates();
+    }
+
+    setupMap() {
+        this.map = L.map('minimap', {
+            zoomControl: false,
+            attributionControl: false
+        });
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(this.map);
+
+        // Create user marker
+        const userIcon = L.divIcon({
+            className: 'user-marker',
+            html: '<div style="background-color: blue; width: 10px; height: 10px; border-radius: 50%; border: 2px solid white;"></div>',
+            iconSize: [10, 10]
+        });
+        
+        this.userMarker = L.marker([0, 0], { icon: userIcon }).addTo(this.map);
+    }
+
+    startLocationUpdates() {
+        navigator.geolocation.watchPosition((position) => {
+            const { latitude, longitude } = position.coords;
+            this.userMarker.setLatLng([latitude, longitude]);
+            this.map.setView([latitude, longitude], 18);
+        });
+    }
+
+    showSpawnNotification(name) {
+        const notification = document.getElementById('spawn-notification');
+        notification.textContent = `A wild ${name} appeared!`;
+        notification.classList.add('show');
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 2000);
     }
 
     async getRandomPogemonDescription() {
@@ -41,11 +85,16 @@ class PoGemonGame {
     }
 
     async spawnPogemon() {
+        const currentTime = Date.now();
+        if (currentTime - this.lastSpawnTime < this.spawnCooldown) {
+            return;
+        }
+        
         const pogemonData = await this.getRandomPogemonDescription();
         const id = 'pogemon-' + Date.now();
         
         // Get random coordinates within 100 meters of user's location
-        const position = this.getRandomNearbyPosition();
+        const position = await this.getRandomNearbyPosition();
         
         // Create AR entity
         const entity = document.createElement('a-entity');
@@ -61,15 +110,27 @@ class PoGemonGame {
         
         entity.appendChild(img);
         document.querySelector('a-scene').appendChild(entity);
+
+        // Add marker to map
+        const marker = L.marker([position.lat, position.lng], {
+            icon: L.divIcon({
+                className: 'pogemon-marker',
+                iconSize: [10, 10]
+            })
+        }).addTo(this.map);
         
         this.activePogemons.set(id, {
             entity,
             data: pogemonData,
-            position
+            position,
+            marker
         });
+
+        this.showSpawnNotification(pogemonData.name);
+        this.lastSpawnTime = currentTime;
     }
 
-    getRandomNearbyPosition() {
+    async getRandomNearbyPosition() {
         return new Promise((resolve) => {
             navigator.geolocation.getCurrentPosition((position) => {
                 const lat = position.coords.latitude + (Math.random() - 0.5) * 0.001; // ~100m
@@ -82,6 +143,7 @@ class PoGemonGame {
     async spawnPogemons() {
         for (let i = 0; i < 5; i++) {
             await this.spawnPogemon();
+            await new Promise(resolve => setTimeout(resolve, this.spawnCooldown));
         }
     }
 
@@ -140,6 +202,7 @@ class PoGemonGame {
         const pogemon = this.activePogemons.get(id);
         if (pogemon) {
             pogemon.entity.remove();
+            pogemon.marker.remove(); // Remove map marker
             this.activePogemons.delete(id);
             this.caughtCount++;
             this.updateUI();
