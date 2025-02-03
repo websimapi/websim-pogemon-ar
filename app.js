@@ -29,7 +29,7 @@ class PoGemonGame {
         const userIcon = L.divIcon({
             className: 'user-marker',
             html: '<div class="user-marker-inner"><div class="direction-indicator"></div></div>',
-            iconSize: [15, 15]
+            iconSize: [20, 20]
         });
         
         this.userMarker = L.marker([0, 0], { icon: userIcon }).addTo(this.map);
@@ -43,21 +43,39 @@ class PoGemonGame {
 
     startOrientationUpdates() {
         if (window.DeviceOrientationEvent) {
-            window.addEventListener('deviceorientation', (event) => {
-                if (event.webkitCompassHeading) {
-                    // iOS compass heading
-                    this.userHeading = event.webkitCompassHeading;
-                } else if (event.alpha) {
-                    // Android/other compass heading
-                    this.userHeading = 360 - event.alpha;
-                }
+            const handleOrientation = (event) => {
+                let heading = null;
                 
-                // Update direction indicator
-                const directionIndicator = document.querySelector('.direction-indicator');
-                if (directionIndicator) {
-                    directionIndicator.style.transform = `rotate(${this.userHeading}deg)`;
+                if (event.webkitCompassHeading !== undefined) {
+                    // iOS
+                    heading = event.webkitCompassHeading;
+                } else if (event.alpha !== null) {
+                    // Android
+                    heading = 360 - event.alpha;
                 }
-            });
+
+                if (heading !== null) {
+                    this.userHeading = heading;
+                    const directionIndicator = document.querySelector('.direction-indicator');
+                    if (directionIndicator) {
+                        directionIndicator.style.transform = `rotate(${heading}deg)`;
+                    }
+                }
+            };
+
+            if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                // iOS 13+ requires permission
+                DeviceOrientationEvent.requestPermission()
+                    .then(permissionState => {
+                        if (permissionState === 'granted') {
+                            window.addEventListener('deviceorientation', handleOrientation, true);
+                        }
+                    })
+                    .catch(console.error);
+            } else {
+                // Non iOS 13+
+                window.addEventListener('deviceorientation', handleOrientation, true);
+            }
         }
     }
 
@@ -81,43 +99,40 @@ class PoGemonGame {
         // Get user's current position
         const position = await this.getRandomNearbyPosition();
         
-        // Create AR entity with improved positioning and scale
+        // Create AR entity
         const entity = document.createElement('a-entity');
         entity.setAttribute('id', id);
         entity.setAttribute('look-at', '[gps-camera]');
         entity.setAttribute('gps-entity-place', `latitude: ${position.lat}; longitude: ${position.lng}`);
-        entity.setAttribute('scale', '1 1 1');
+        entity.setAttribute('scale', '2 2 2'); // Increased scale for better visibility
         
-        // Create a plane to hold the image
+        // Create image plane
         const plane = document.createElement('a-plane');
-        plane.setAttribute('material', 'transparent: true');
-        plane.setAttribute('width', '2');
-        plane.setAttribute('height', '2');
+        plane.setAttribute('material', 'transparent: true; opacity: 0.99'); // Slightly less than 1 to fix z-fighting
+        plane.setAttribute('width', '1');
+        plane.setAttribute('height', '1');
+        plane.setAttribute('position', '0 0 0');
         
-        // Create image element with improved visibility
+        // Create and setup image
+        const imgUrl = `https://placehold.co/400x400/random?text=${encodeURIComponent(pogemonData.name)}`;
         const img = document.createElement('img');
-        img.src = `https://placehold.co/200x200/random?text=${encodeURIComponent(pogemonData.name)}`;
-        img.id = id + '-img';
-        img.alt = pogemonData.description;
-        img.className = 'pogemon-image';
-        img.setAttribute('crossorigin', 'anonymous');
+        img.crossOrigin = "anonymous";
+        img.src = imgUrl;
+        img.id = `${id}-img`;
         
-        // Create asset for the image
-        const assets = document.querySelector('a-assets') || document.createElement('a-assets');
-        if (!document.querySelector('a-assets')) {
-            document.querySelector('a-scene').appendChild(assets);
-        }
+        // Add to assets
+        const assets = document.querySelector('a-assets');
         assets.appendChild(img);
         
-        // Set the image as the plane's material once loaded
+        // Set image as material once loaded
         img.onload = () => {
-            plane.setAttribute('material', `src: #${img.id}`);
+            plane.setAttribute('material', `src: #${img.id}; transparent: true; opacity: 0.99`);
         };
         
         entity.appendChild(plane);
         document.querySelector('a-scene').appendChild(entity);
 
-        // Add marker to map
+        // Add map marker
         const pogemonIcon = L.divIcon({
             className: 'pogemon-marker',
             html: '<div class="pogemon-marker-inner"></div>',
